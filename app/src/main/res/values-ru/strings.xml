@@ -91,7 +91,7 @@
     <string name="effort_high_desc">Сбалансированный вариант по умолчанию для большинства задач</string>
     <string name="effort_max_desc">Для самых сложных задач, где важен результат</string>
     <string name="model_applies_next">Применится со следующего шага текущей задачи</string>
-    <string name="model_this_session">Меняет только эту беседу; значение по умолчанию для новых — в Настройки → Модели</string>
+    <string name="model_this_session">Также сохраняется как значение по умолчанию для новых чатов (остаётся после перезапуска)</string>
     <string name="session_model_gone">Модель этой беседы %1$s больше недоступна; следующее сообщение использует модель по умолчанию %2$s</string>
     <string name="err_session_model">Модель этой беседы %1$s недоступна: %2$s</string>
     <string name="model_switched_notice">Модель переключена: %1$s</string>

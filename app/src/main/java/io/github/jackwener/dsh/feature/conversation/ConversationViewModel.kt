@@ -214,9 +214,18 @@ open class ConversationController(
     fun setPreset(p: PermissionPreset) = viewModelScope.launch { store.setPreset(sessionId.value, p) }
     /** Only before the conversation's first message; the store refuses it afterwards. */
     fun setMode(modeId: String) = viewModelScope.launch { store.setMode(sessionId.value, modeId) }
-    /** This conversation's model ([provider] "" = DeepSeek); the default (设置 → 模型服务) stays as it is. */
+    /**
+     * This conversation's model ([provider] "" = DeepSeek). fj: the pick is also written as the
+     * 设置 → 模型服务 default, so a restart / a new conversation keeps the choice instead of falling
+     * back to the old default (a fresh conversation's row is only written at its first message, so
+     * the in-memory pick alone was lost on restart).
+     */
     fun setModel(provider: String, m: String) = viewModelScope.launch {
-        store.setModel(sessionId.value, SessionModels.pick(model.value.selection, provider, m, settings.value))
+        val pick = SessionModels.pick(model.value.selection, provider, m, settings.value)
+        store.setModel(sessionId.value, pick)
+        settingsRepo.setModel(pick.provider, pick.model)
+        if (pick.isDeepSeek) settingsRepo.setEffort(Effort.of(pick.effort))
+        else settingsRepo.setReasoningChoice(pick.provider, pick.model, pick.effort)
     }
     /** The composer's model menu opened: ask the engine for its current directory (a plugin's models change daily). */
     fun refreshEngineModels() = engine.refreshModels()
@@ -224,15 +233,21 @@ open class ConversationController(
     val pluginCommands: StateFlow<List<io.github.jackwener.dsh.core.extensions.PluginCommand>> get() = store.pluginCommands
     fun refreshPluginCommands() = store.refreshPluginCommands()
 
-    /** This conversation's DeepSeek 推理等级. */
+    /** This conversation's DeepSeek 推理等级 (fj: also the default for new conversations). */
     fun setEffort(e: Effort) = viewModelScope.launch {
         val cur = model.value.selection
-        if (cur.isDeepSeek) store.setModel(sessionId.value, cur.copy(effort = e.id))
+        if (cur.isDeepSeek) {
+            store.setModel(sessionId.value, cur.copy(effort = e.id))
+            settingsRepo.setEffort(e)
+        }
     }
-    /** 推理强度 of this conversation's third-party model ([level] null = its default). */
+    /** 推理强度 of this conversation's third-party model ([level] null = its default; fj: also the default). */
     fun setReasoning(level: String?) = viewModelScope.launch {
         val cur = model.value.selection
-        if (!cur.isDeepSeek) store.setModel(sessionId.value, cur.copy(effort = level))
+        if (!cur.isDeepSeek) {
+            store.setModel(sessionId.value, cur.copy(effort = level))
+            settingsRepo.setReasoningChoice(cur.provider, cur.model, level)
+        }
     }
 
     /** The screen is in front again: its session counts as seen (unread dot, notification). */
