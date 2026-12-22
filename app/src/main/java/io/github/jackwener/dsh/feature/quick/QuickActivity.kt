@@ -238,7 +238,10 @@ class QuickActivity : ComponentActivity() {
         }
         if (i.action != Intent.ACTION_SEND && i.action != Intent.ACTION_SEND_MULTIPLE) return
         // Shared content goes into the composer, where the user sees it and can edit or remove it.
-        freshSessionIfUsed()
+        // fj: 分享并入"离开 App 时正在看的会话"（PanelSession.KEY_APP），其次面板最近会话；都没有才落在
+        // 本次新会话。原 freshSessionIfUsed() 会强制新开一个会话，导致分享永远到不了当前会话。
+        val shareTarget = PanelSession.appSession(this) ?: PanelSession.last(this)
+        if (shareTarget != null && shareTarget != vm.id) vm.open(shareTarget)
         val draft = draftFor(vm.id)
         val text = listOfNotNull(i.getStringExtra(Intent.EXTRA_SUBJECT), i.getStringExtra(Intent.EXTRA_TEXT)).distinct().joinToString("\n")
         if (text.isNotBlank()) draft.text = (draft.text + (if (draft.text.isBlank()) "" else "\n") + text).trim()

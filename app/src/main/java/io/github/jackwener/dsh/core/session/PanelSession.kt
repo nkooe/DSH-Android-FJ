@@ -27,6 +27,12 @@ object PanelSession {
     /** The conversation last used in the panel (a run started there reopens in the panel, not the app). */
     fun last(context: Context): String? = prefs(context).getString(KEY_LAST, null)
 
+    /**
+     * The conversation the app was showing when the user left it ([leftApp]): a share should land here,
+     * not in a fresh session. Null: the app left on a new/empty conversation (nothing to continue).
+     */
+    fun appSession(context: Context): String? = prefs(context).getString(KEY_APP, null)
+
     private fun lastAt(context: Context): Long = prefs(context).getLong(KEY_AT, 0)
 
     /** [sessionId] is about to get a message in the panel. */
