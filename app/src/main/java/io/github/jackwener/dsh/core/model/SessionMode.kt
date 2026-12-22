@@ -84,6 +84,8 @@ object SessionModes {
     const val PHONE_ID = "phone"
     const val CODE_ID = "code"
     const val CHAT_ID = "chat"
+    /** 红队模式 (fj). */
+    const val REDTEAM_ID = "redteam"
     /** User modes get ids with this prefix, so they never collide with a future built-in. */
     const val CUSTOM_PREFIX = "u_"
     /** Bumped when [EngineTool] gains a category that existing all-on selections should include. */
@@ -133,7 +135,32 @@ object SessionModes {
         preset = PermissionPreset.ReadOnly.id, skills = false,
     )
 
-    val builtIns: List<SessionMode> = listOf(Default, Phone, Code, Chat)
+    /**
+     * 红队模式 (fj): the dsh-purge red-team playbook as an app-side mode, so it works on Android
+     * (the desktop version is a dsh agent preset; the phone's modes are app-owned). Drives the five
+     * stages with subagents (max 3 at once) and keeps the inventory in the workspace; the bundled
+     * `rt-*` skills land in $DSH_HOME/skills.
+     */
+    val Redteam = SessionMode(
+        REDTEAM_ID, icon = ModeIcon.Skill.id, builtIn = true,
+        prompt = "You are the red-team lead on an authorized engagement, running on the user's own Android phone. " +
+            "The user sends one target name; then you drive the whole chain and report per stage:\n" +
+            "1. 信息收集 (internet-facing): passive first (FOFA / crt.sh / passive DNS / subfinder), then active probing; include edge and unregistered assets.\n" +
+            "2. 资产梳理: one pass over every asset; record priority / potential / reason; sort by cost-effectiveness.\n" +
+            "3. 漏洞发现: check the local knowledge base first, then Nday/1day (nuclei), then front-end endpoints for unauth / IDOR; keep the raw request for every finding.\n" +
+            "4. 漏洞利用: server access first (webshell, then a suo5 SOCKS5 tunnel verified to reach the intranet), then the other score items.\n" +
+            "5. 内网渗透: through the tunnel use gogo for scope then fscan for weak credentials and high-risk services; every new segment triggers another round until no new hosts remain.\n" +
+            "Use subagents for the five roles (recon / triage / vuln-scan / exploit / intranet), at most 3 running at once. " +
+            "Keep the asset inventory and findings in the workspace (JSON/SQLite) so a restart loses nothing. " +
+            "Verify before claiming: a credential counts only after a real login, an account you registered yourself never counts, " +
+            "and anything you set up on your own VPS never counts as a boundary break. " +
+            "Report as: target -> what was obtained -> how (the command) -> the raw request.",
+        deviceGroups = ToolGroup.entries.map { it.id }.toSet(),
+        engineTools = EngineTool.entries.map { it.id }.toSet(),
+        preset = PermissionPreset.Ask.id, skills = true,
+    )
+
+    val builtIns: List<SessionMode> = listOf(Default, Phone, Code, Chat, Redteam)
 
     /** Built-ins first, then the user's modes (ids clashing with a built-in are ignored). */
     fun all(custom: List<SessionMode>): List<SessionMode> =

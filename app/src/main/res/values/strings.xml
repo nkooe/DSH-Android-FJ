@@ -827,7 +827,9 @@
     <string name="rule_missing">这个自动化任务已不存在</string>
 
     <!-- session modes (issue #3) -->
-    <string name="mode_default">默认</string>
+    <string name="mode_redteam">红队模式</string>
+    <string name="mode_redteam_desc">攻防演练：五阶段推进（信息收集→资产梳理→漏洞发现→利用→内网），可派子角色（并发≤3）</string> 
+     <string name="mode_default">默认</string>
     <string name="mode_phone">手机操作</string>
     <string name="mode_code">编程</string>
     <string name="mode_chat">只聊天</string>

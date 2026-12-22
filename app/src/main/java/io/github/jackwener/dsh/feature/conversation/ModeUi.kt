@@ -56,6 +56,7 @@ object ModeUi {
         SessionModes.PHONE_ID -> stringResource(R.string.mode_phone_desc)
         SessionModes.CODE_ID -> stringResource(R.string.mode_code_desc)
         SessionModes.CHAT_ID -> stringResource(R.string.mode_chat_desc)
+        SessionModes.REDTEAM_ID -> stringResource(R.string.mode_redteam_desc)
         else -> mode.prompt.lineSequence().firstOrNull()?.take(60)?.ifBlank { null }
     }
 }

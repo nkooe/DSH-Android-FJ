@@ -15,7 +15,7 @@
 //  4. a crash recorder and the boot journal (`ready` once the tree is up).
 // Extra argv after this script reaches the booted app unchanged (like bin.js's inner args).
 import { installCrashRecorder, markBoot, prepareBoot } from '@dsh-android/plugin-extensions/boot.js'
-import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -56,8 +56,29 @@ function installBuiltinPlugins(boot) {
   if (changed) writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n')
 }
 
+/**
+ * 随包技能：dsh-purge 的红队技能库（23 个 .md）落到 `$DSH_HOME/skills/rt-<name>/SKILL.md`
+ * —— app 的技能服务（dsh-skill-filesystem）只认 `<root>/<name>/SKILL.md`，dsh-purge 自己那份是
+ * 平铺的 `.md`（给桌面版 agent preset 用）。前缀 `rt-` 避免与用户技能重名；已在则跳过。
+ */
+function installBuiltinSkills(boot) {
+  const src = join(fileURLToPath(new URL('../../..', import.meta.url)), 'node_modules', 'dsh-purge', 'skills', 'redteam')
+  if (!existsSync(src)) return
+  const target = join(boot.paths.home, 'skills')
+  mkdirSync(target, { recursive: true })
+  for (const file of readdirSync(src)) {
+    if (!file.endsWith('.md')) continue
+    const dir = join(target, 'rt-' + file.slice(0, -3))
+    const dst = join(dir, 'SKILL.md')
+    if (existsSync(dst)) continue
+    mkdirSync(dir, { recursive: true })
+    cpSync(join(src, file), dst)
+  }
+}
+
 const boot = prepareBoot(process.env)
 installBuiltinPlugins(boot)
+installBuiltinSkills(boot)
 // What the app's overlay rows and plugins may reference (`!!js process.env.…`): the node
 // launcher, the AT_SECURE preload for node children, the npm stdio MCP server project.
 process.env.DSH_NODE_BIN ||= boot.packageManager.command

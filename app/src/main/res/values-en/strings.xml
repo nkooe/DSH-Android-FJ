@@ -827,7 +827,9 @@
     <string name="rule_missing">This automation no longer exists</string>
 
     <!-- session modes (issue #3) -->
-    <string name="mode_default">Default</string>
+    <string name="mode_redteam">Red team</string>
+    <string name="mode_redteam_desc">Authorized engagement: five stages (recon → triage → vuln discovery → exploit → intranet) with subagents, max 3 at once</string> 
+     <string name="mode_default">Default</string>
     <string name="mode_phone">Phone</string>
     <string name="mode_code">Coding</string>
     <string name="mode_chat">Chat only</string>

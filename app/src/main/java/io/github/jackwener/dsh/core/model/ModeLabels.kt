@@ -11,6 +11,7 @@ fun builtInModeName(id: String): Int? = when (id) {
     SessionModes.PHONE_ID -> R.string.mode_phone
     SessionModes.CODE_ID -> R.string.mode_code
     SessionModes.CHAT_ID -> R.string.mode_chat
+    SessionModes.REDTEAM_ID -> R.string.mode_redteam
     else -> null
 }
 

@@ -813,7 +813,9 @@
     <string name="web_search_needs_key">Нужен DeepSeek API Key</string>
     <string name="web_search_off_desc">Сейчас выбрана сторонняя модель. Поиск в интернете предоставляет DeepSeek, для него нужен DeepSeek API Key; чтение страниц работает как обычно.</string>
     <string name="rule_missing">Эта автоматизация больше не существует</string>
-    <string name="mode_default">По умолчанию</string>
+    <string name="mode_redteam">Режим red team</string>
+    <string name="mode_redteam_desc">Учебная атака: пять этапов (разведка → инвентаризация → поиск уязвимостей → эксплуатация → внутренняя сеть), подагенты до 3 одновременно</string> 
+     <string name="mode_default">По умолчанию</string>
     <string name="mode_phone">Управление телефоном</string>
     <string name="mode_code">Программирование</string>
     <string name="mode_chat">Только чат</string>
