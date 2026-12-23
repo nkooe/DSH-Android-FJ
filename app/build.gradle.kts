@@ -23,7 +23,7 @@ android {
         applicationId = "io.github.jackwener.dsh"
         minSdk = 29
         targetSdk = 36
-        versionCode = 29
+        versionCode = 30
         versionName = "0.3.11-fj.4"
         ndk { abiFilters += "arm64-v8a" }
         // Bundled official Shizuku APK (in-app install/update); pinned in tools/fetch-shizuku.sh.
@@ -36,6 +36,13 @@ android {
     // Without them a release build falls back to the debug key.
     val signingProp = { k: String -> providers.gradleProperty("dsh.signing.$k").orNull }
     signingConfigs {
+        // fj: release falls back to the debug key here (no dsh.signing.* props); give that key v1+v2+v3 too,
+        // so vendor installers that only read the v1 JAR signature accept the APK and make-update-manifest runs.
+        getByName("debug") {
+            enableV1Signing = true
+            enableV2Signing = true
+            enableV3Signing = true
+        }
         if (signingProp("storeFile") != null) create("release") {
             storeFile = file(signingProp("storeFile")!!)
             storePassword = signingProp("storePassword")

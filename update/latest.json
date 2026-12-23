@@ -1,21 +1,20 @@
 {
   "format": 1,
   "packageName": "io.github.jackwener.dsh",
-  "versionCode": 29,
-  "versionName": "0.3.11",
+  "versionCode": 30,
+  "versionName": "0.3.11-fj.4",
   "minSdk": 29,
   "apk": {
-    "name": "DSH-Android-v0.3.11-arm64.apk",
-    "size": 101079945,
-    "sha256": "3b0e0b085ecba828899734c3562da7435e4966c98603fc5cf26e633991d376e5",
+    "name": "DSH-Android-v0.3.11-fj.4-arm64.apk",
+    "size": 107191371,
+    "sha256": "8e302427e065511b9347803281aac9d056ad5642f5ed76114c55a9cf772fa657",
     "urls": [
-      "https://github.com/jackwener/DSH-Android/releases/download/v0.3.11/DSH-Android-v0.3.11-arm64.apk"
+      "https://github.com/nkooe/DSH-Android-FJ/releases/download/v0.3.11-fj.4/DSH-Android-v0.3.11-fj.4-arm64.apk"
     ]
   },
-  "signerSha256": "2b37a375ead19476e5d0d9e38920032ea9822e880dcc7540a14e5ab6ac1f4f69",
+  "signerSha256": "4231c042c6b0fe46b5640a72834239218cd9c062b2aadb1c9013eee34166ce4e",
   "notes": {
-    "zh": "- **Android 12 等系统上也能用后台屏**（#60）：有些系统（如 Android 12、部分 EMUI）不允许普通应用创建“受信任”的后台屏，之前会直接失败。现在会自动改用兼容模式的后台屏，能打开 App、点击和输入；限制是键盘可能弹在你的屏幕上、熄屏时后台屏也会暂停。诊断信息会写明是兼容模式\n- **支持 OpenAI Responses 协议**（#59）：OpenAI、Ollama、LM Studio 和自定义服务商可以在“接口协议”里选 Responses\n- **“测试”和“保存”分开**（#59）：服务商编辑页不再强制先测试才能保存\n- **模型列表可以搜索**（#58）：模型多于 8 个时顶部出现搜索框\n- **待办列表**（#58）：本轮全部完成后收成一行，之前轮次已完成的不再显示\n- **缓存命中率**（#58）：每条回复的用量、轨迹和 设置 → 用量 里显示缓存命中率\n- **运行状态更具体**：工具执行时，状态栏显示正在做什么（如“正在读取屏幕”）\n- 这版没有在真机上测试过\n- 仅支持 arm64-v8a，Android 10 及以上；正式签名，可直接覆盖安装，也可以在 设置 → 关于 里直接更新",
-    "en": "- **Agent screen on Android 12 and similar systems** (#60): where the system doesn't allow a \"trusted\" agent screen (Android 12, some EMUI), the app now falls back to a compatibility-mode agent screen that can open apps, tap and type. Limits: the keyboard may appear on your screen, and the agent screen pauses when your screen is off. Diagnostics say when compatibility mode is used\n- **OpenAI Responses protocol** (#59): OpenAI, Ollama, LM Studio and custom providers can choose Responses under \"API protocol\"\n- **Separate Test and Save** (#59): saving a provider no longer requires a test\n- **Model search** (#58): a search field appears when a list has more than 8 models\n- **Todo list** (#58): collapses to one line when everything is done this turn; finished lists from earlier turns are hidden\n- **Cache hit rate** (#58): shown with token usage under replies, in the trajectory and in Settings → Usage\n- **More specific running status**: while a tool runs, the status says what it is doing\n- Not yet tested on a real device"
+    "zh": "# DSH-Android `0.3.11-fj.4`\n\n分享到 DSH 不再强制新开会话：**文件 / 图片 / 文字会落进你正在聊的那个会话**。\n\n## 改动\n\n### 分享并入当前会话（`PanelSession` + `QuickActivity`）\n\n以前分享永远到不了\"当前会话\"：分享落点只挂在半屏面板 `QuickActivity`，它对 `ACTION_SEND` / `ACTION_SEND_MULTIPLE` 先调 `freshSessionIfUsed()` —— 面板会话只要在跑、有消息或有草稿就 `vm.newSession()`；而新起身的面板 `vm` 本身就是 `store.newSessionId()` 造的新会话、草稿为空，于是内容**必然**落进一个新会话（类注释里也写着 `a share or RUN_TASK starts a fresh one`）。\n\n本版把落点规则改成按优先级续接：\n\n1. `PanelSession.appSession()` —— 你离开 App 时正在看的那个**非空**会话（`HomeScreen` ON_PAUSE 写入的 `KEY_APP`，此前只写不读，本版补上 getter）；\n2. 没有 → `PanelSession.last()` 面板最近用过的会话；\n3. 都没有 → 才落进本次新会话（冷启动、从没看过任何会话，没有\"当前\"可续）。\n\n`RUN_TASK`（其他 App 通过 `io.github.jackwener.dsh.RUN_TASK` 派任务）保持原样，仍然新开。\n\n### 不变的部分\n\n- 分享内容照旧先进入输入框草稿，用户确认后才发送，可编辑、可删除；\n- 图片仍受 `MAX_IMAGES`（4 张）上限，超限 Toast 提示；文档仍复制到 `filesDir/home/attachments`（从 DSH 目录里直接选中的文件引用原文件不复制）；\n- 目标会话正在运行时，附件只进草稿，点发送后按既有队列逻辑排队，不打断当前轮。\n\n## 真机验证（PLF110 / Android 15 / arm64-v8a）\n\n```\n安装：adb install -r  → Success\n会话 X 里聊两句 → 切到其他 App 分享文件到 DSH\n预期：面板直接显示会话 X，草稿栏带该文件；点发送即进 X（不再出现空白新会话）\n```\n\n## 安装\n\n- **arm64-v8a**，minSdk 29，包名 `io.github.jackwener.dsh`，debug 证书签名\n- APK `107,191,371 B`，sha256 `8e302427e065511b9347803281aac9d056ad5642f5ed76114c55a9cf772fa657`\n- `adb install -r DSH-Android-v0.3.11-fj.4-arm64.apk`\n\n## 说明 / 限制\n\n1. debug 证书签名（`CN=Android Debug`，sha256 `4231c042…`），且同时带 **v1+v2+v3** 签名（只认 v1 的国内安装器/商店不再报\"没有签名文件\"）；证书与 fj.1–fj.3 相同，可覆盖安装\n2. 分享落点依赖\"离开 App 时正在看的会话\"；离开时停在空白新会话上 `KEY_APP` 为空，按兜底新开——预期行为\n3. 远程（SSH）会话作为分享落点的跨 workspace 场景未做 host 校验，属边角，本版未处理\n4. `versionCode` 提到 **30**、版本名 `0.3.11-fj.4`：已发布 Release `v0.3.11-fj.4` 并附 `update.json`、提交 `update/latest.json`，App 内「设置 → 关于 → 检查更新」可直接推送本版\n5. App 内更新源由官方 `jackwener/DSH-Android` 改为本改版 `nkooe/DSH-Android-FJ`（`UpdateManifest.REPO`），否则 App 只认官方清单、推不到本版\n6. 仅 arm64-v8a；release 包 `debuggable=false`，`adb run-as` 不可用\n\n上游 [jackwener/DSH-Android](https://github.com/jackwener/DSH-Android) Apache-2.0 · fujiang-armor CC-BY-NC-SA-4.0 · dsh-purge MIT。非官方改版。"
   },
-  "publishedAt": "2026-11-06T01:20:39Z"
+  "publishedAt": "2026-12-23T00:32:10Z"
 }
