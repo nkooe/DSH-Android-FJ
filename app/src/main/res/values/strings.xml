@@ -1025,6 +1025,16 @@
     <string name="title_effort_lowest">自动（优先关闭或最低）</string>
     <string name="title_effort_conversation">跟随对话</string>
     <string name="title_model_hint">建议单独选一个轻量模型并降低推理等级，避免主力模型为起标题浪费 Token。</string>
+    <!-- Root through Magisk / 面具 su: opt-in third shell channel -->
+    <string name="root_card_title">Root（面具授权）</string>
+    <string name="root_state_unchecked">未检测</string>
+    <string name="root_state_unavailable">无 su / 未 root</string>
+    <string name="root_state_denied">未授权</string>
+    <string name="root_state_ready">已授权 root</string>
+    <string name="root_body">用面具（Magisk）的 su 给 DSH 授权 root。授权后 DSH 的命令以 root（uid 0）身份执行，能做系统分区、抓包、改 hosts、setenforce 等 uid 2000 做不了的事。没有 root 不影响其它功能。</string>
+    <string name="root_btn_authorize">授权 root</string>
+    <string name="root_btn_recheck">重新检测</string>
+    <string name="root_hint_denied">面具里没允许：打开面具 → 超级用户，给 DSH 打勾后再点授权。</string>
     <!-- Own ADB channel through wireless debugging (#71) -->
     <string name="adb_card_title">直接 ADB 授权（无需 Shizuku）</string>
     <string name="adb_state_unsupported">需要 Android 11+</string>

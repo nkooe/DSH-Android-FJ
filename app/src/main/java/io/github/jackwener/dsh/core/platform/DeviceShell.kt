@@ -14,14 +14,18 @@ import javax.inject.Singleton
  * [ShizukuShell]. A phone with Shizuku behaves exactly as before.
  */
 @Singleton
-class DeviceShell @Inject constructor(val shizuku: ShizukuShell, val adb: LocalAdb) {
+class DeviceShell @Inject constructor(val shizuku: ShizukuShell, val adb: LocalAdb, val root: RootShell) {
     val access: ShellAccess get() = shizuku.access
 
-    /** Ready on either channel (no connection attempt; for waiting on the user). */
-    val readyFlow: Flow<Boolean> = combine(access.state, adb.state) { s, a -> s.ready || a.ready }
+    /** Ready on any channel (no connection attempt; for waiting on the user). */
+    val readyFlow: Flow<Boolean> = combine(access.state, adb.state, root.state) { s, a, r -> r == RootState.Ready || s.ready || a.ready }
 
-    /** The channel that can run a command now ("Shizuku" / "ADB"), connecting the ADB one on demand; null when neither can. */
+    /**
+     * The channel that can run a command now ("Root" / "Shizuku" / "ADB"), connecting the ADB one on
+     * demand; null when none can. Root wins once the user authorized it in 设置 → 手机权限 (面具授权).
+     */
     suspend fun channel(): String? = when {
+        root.ready() -> "Root"
         shizuku.available -> "Shizuku"
         adb.ensureConnected() -> "ADB"
         else -> null
@@ -31,6 +35,7 @@ class DeviceShell @Inject constructor(val shizuku: ShizukuShell, val adb: LocalA
 
     /** Runs [cmd]; throws [ShellUnavailableException] when no channel is ready (the capability layer shows the setup card). */
     suspend fun exec(cmd: String, timeoutMs: Long = 30_000): ShellResult = when (channel()) {
+        "Root" -> root.exec(cmd, timeoutMs)
         "Shizuku" -> shizuku.exec(cmd, timeoutMs)
         "ADB" -> adb.exec(cmd, timeoutMs)
         else -> throw ShellUnavailableException(access.state.value)

@@ -1025,6 +1025,16 @@
     <string name="title_effort_lowest">Auto (off or lowest)</string>
     <string name="title_effort_conversation">Same as the conversation</string>
     <string name="title_model_hint">A separate light model at a low effort is recommended, so your main model does not spend tokens on titles.</string>
+    <!-- Root through Magisk / 面具 su: opt-in third shell channel -->
+    <string name="root_card_title">Root (Magisk)</string>
+    <string name="root_state_unchecked">Not checked</string>
+    <string name="root_state_unavailable">No su / not rooted</string>
+    <string name="root_state_denied">Not granted</string>
+    <string name="root_state_ready">Root granted</string>
+    <string name="root_body">Grant DSH root through the Magisk (面具) su. Once granted, DSH runs its shell commands as root (uid 0): system partitions, packet capture, /etc/hosts, setenforce and other things uid 2000 cannot do. Without root nothing else changes.</string>
+    <string name="root_btn_authorize">Authorize root</string>
+    <string name="root_btn_recheck">Re-check</string>
+    <string name="root_hint_denied">Not allowed in Magisk: open Magisk → Superuser, enable DSH, then tap Authorize again.</string>
     <!-- Own ADB channel through wireless debugging (#71) -->
     <string name="adb_card_title">Direct ADB access (no Shizuku)</string>
     <string name="adb_state_unsupported">Needs Android 11+</string>
