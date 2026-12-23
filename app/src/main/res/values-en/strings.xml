@@ -603,7 +603,9 @@
     <string name="shz_versions">Shizuku %1$s · server API %2$s</string>
     <string name="shz_server_down">not running</string>
     <string name="shz_group">Enhanced access · Shizuku</string>
-    <string name="shz_strip">Shizuku needed</string>
+    <string name="shz_strip">Shell access needed (Shizuku / ADB / Root)</string>
+    <string name="shz_root_grant">Authorize Root (Magisk)</string>
+    <string name="shz_root_hint">Device rooted (Magisk)? Tap Authorize Root, allow in Magisk, and it runs as root directly.</string>
     <string name="shz_jit_body">“%1$s” needs Shizuku to do this directly. It continues by itself once ready.</string>
     <string name="shz_title_install">Unlock more with Shizuku</string>
     <string name="shz_body_install">A free, open-source helper that needs no root. With it DSH can switch Wi‑Fi, Bluetooth and mobile data, change system settings, and type more reliably.</string>

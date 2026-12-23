@@ -72,6 +72,8 @@ import io.github.jackwener.dsh.feature.settings.rememberShellGuideFlow
 import io.github.jackwener.dsh.feature.settings.rememberShellState
 import io.github.jackwener.dsh.feature.settings.localAdbOf
 import io.github.jackwener.dsh.feature.settings.localAdbStateLabel
+import io.github.jackwener.dsh.feature.settings.rootShellOf
+import io.github.jackwener.dsh.core.platform.RootState
 import io.github.jackwener.dsh.feature.settings.wirelessDebuggingIntent
 import io.github.jackwener.dsh.core.platform.ShellState
 import io.github.jackwener.dsh.core.platform.adb.LocalAdbState
@@ -144,11 +146,13 @@ private fun ShizukuCard(p: PendingPermission, onAnswer: (Boolean) -> Unit) {
     val context = LocalContext.current
     val adb = remember { localAdbOf(context) }
     val a by adb.state.collectAsStateWithLifecycle()
+    val root = remember { rootShellOf(context) }
+    val rs by root.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var answered by remember(p.requestKey) { mutableStateOf(false) }
     // Someone who chose the ADB channel over Shizuku gets its guide, not "install Shizuku".
     val viaAdb = a.pairedOn && !a.ready && !s.ready && s == ShellState.NotInstalled
-    AttentionCard(stringResource(R.string.shz_strip), answered || s.ready || a.ready, body = {
+    AttentionCard(stringResource(R.string.shz_strip), answered || s.ready || a.ready || rs == RootState.Ready, body = {
         if (viaAdb) {
             Text(stringResource(R.string.adb_jit_title), style = DshType.s14m.copy(lineHeight = DshType.base16.lineHeight), color = Dsh.colors.labelPrimary)
             Text(stringResource(R.string.adb_jit_body, stringResource(ToolPresentation.info(p.toolName).title)), style = DshType.xs13, color = Dsh.colors.labelSecondary)
@@ -157,12 +161,16 @@ private fun ShizukuCard(p: PendingPermission, onAnswer: (Boolean) -> Unit) {
             ShellGuideBody(s, stringResource(ToolPresentation.info(p.toolName).title), flow)
             if (adb.supported && a == LocalAdbState.NotPaired && !s.ready) Text(stringResource(R.string.adb_jit_alt), style = DshType.xxs12, color = Dsh.colors.labelTertiary)
         }
+        // Root (面具) alternative: the device is rooted → authorize through Magisk su right here.
+        if (rs != RootState.Ready) Text(stringResource(R.string.shz_root_hint), style = DshType.xxs12, color = Dsh.colors.labelTertiary)
     }) {
         if (viaAdb) {
             DButton(stringResource(R.string.shz_decline), { answered = true; onAnswer(false) }, variant = BtnVariant.Outline, enabled = !answered)
             DButton(stringResource(R.string.shz_dev_options), { runCatching { context.startActivity(wirelessDebuggingIntent()) } }, variant = BtnVariant.Outline, enabled = !answered)
             DButton(stringResource(R.string.adb_retry), { scope.launch { adb.connect(userInitiated = true) } }, enabled = !answered && a != LocalAdbState.Connecting)
         } else ShellGuideActions(s, flow, onDecline = { answered = true; onAnswer(false) }, enabled = !answered)
+        // The ready flow (ShellGate watches DeviceShell.readyFlow, which now includes Root) resumes the call by itself.
+        if (rs != RootState.Ready) DButton(stringResource(R.string.shz_root_grant), { scope.launch { root.authorize() } }, variant = BtnVariant.Outline, enabled = !answered)
     }
 }
 

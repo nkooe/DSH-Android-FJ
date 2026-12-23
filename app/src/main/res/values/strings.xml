@@ -603,7 +603,9 @@
     <string name="shz_versions">Shizuku %1$s · 服务 API %2$s</string>
     <string name="shz_server_down">未运行</string>
     <string name="shz_group">增强能力 · Shizuku</string>
-    <string name="shz_strip">需要 Shizuku</string>
+    <string name="shz_strip">需要 Shell 权限（Shizuku / ADB / Root）</string>
+    <string name="shz_root_grant">用 Root（面具）授权</string>
+    <string name="shz_root_hint">设备已 root（面具/Magisk）？点「用 Root（面具）授权」，在面具里允许后直接以 root 执行。</string>
     <string name="shz_jit_body">“%1$s”要用 Shizuku 才能直接完成。准备好后会自动继续。</string>
     <string name="shz_title_install">用 Shizuku 解锁更多能力</string>
     <string name="shz_body_install">免 root 的开源小工具。装上后 DSH 能直接开关 Wi‑Fi、蓝牙和移动数据，修改系统设置，输入文字也更稳。</string>

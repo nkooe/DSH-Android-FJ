@@ -1,20 +1,20 @@
 {
   "format": 1,
   "packageName": "io.github.jackwener.dsh",
-  "versionCode": 31,
-  "versionName": "0.3.11-fj.5",
+  "versionCode": 32,
+  "versionName": "0.3.11-fj.6",
   "minSdk": 29,
   "apk": {
-    "name": "DSH-Android-v0.3.11-fj.5-arm64.apk",
-    "size": 107207087,
-    "sha256": "65f3251789b6056d058a44b8fffa1c77c241493a5d7366f9a8004a530b99ce4a",
+    "name": "DSH-Android-v0.3.11-fj.6-arm64.apk",
+    "size": 107213079,
+    "sha256": "2940e84a4a2b9fe8d345d2c0f7619a3828425a379126a64c95974b4802a33bed",
     "urls": [
-      "https://github.com/nkooe/DSH-Android-FJ/releases/download/v0.3.11-fj.5/DSH-Android-v0.3.11-fj.5-arm64.apk"
+      "https://github.com/nkooe/DSH-Android-FJ/releases/download/v0.3.11-fj.6/DSH-Android-v0.3.11-fj.6-arm64.apk"
     ]
   },
   "signerSha256": "4231c042c6b0fe46b5640a72834239218cd9c062b2aadb1c9013eee34166ce4e",
   "notes": {
-    "zh": "# DSH-Android `0.3.11-fj.5`\n\n新增「**Root（面具授权）**」权限能力：用面具（Magisk）的 `su` 给 DSH 授权 root，之后命令以 root（uid 0）执行。默认不启用、不影响其它功能。\n\n## 新增：Root（面具授权）\n\n设置 → 手机权限 里 Shizuku / 直接 ADB 卡片下方新增第三张卡「Root（面具授权）」：\n\n1. 点「授权 root」→ 系统弹出**面具（Magisk）的「超级用户请求」**（应用名 DSH），选「允许」\n2. 卡片由「未检测」变绿点「**已授权 root**」，按钮变「重新检测」\n3. 授权后，所有走 shell 的能力（`adb_shell`、改 settings、文件系统、抓包类等）都以 **root（uid 0）** 执行：系统分区、抓包、改 hosts、`setenforce` 等 uid 2000 做不了的事都能做\n\n实现：\n\n- 新增 `core/platform/RootShell.kt`：`su -c id` 探测 + `su -c <cmd>` 执行（带超时、超时强制结束）；状态 `Unchecked/Unavailable/Denied/Ready`\n- `core/platform/DeviceShell.kt`：shell 通道优先级改为 **Root → Shizuku → ADB**；root 未授权时行为不变\n- 新增 `feature/settings/RootCard.kt` + 挂进手机权限页；`values`/`values-en` 补文案\n\n## 行为与边界\n\n- **opt-in**：不点授权就完全不走 root，其它功能照旧；没 root 的设备卡片显示「无 su / 未 root」，不影响使用\n- **面具里撤销**：面具 → 超级用户 取消 DSH，再点「重新检测」即降级回非 root\n- **只有命令行走 root**：Shizuku 的 binder 用户服务（后台屏、Android/data 文件服务）仍走 Shizuku，不因 root 改变\n- **仍是同一套审批**：root 只是把执行身份从 uid 2000 换成 0，工具的权限档/审批不变\n\n## 真机验证（MT2110 / Android 13 / arm64-v8a / 已 root）\n\n```\n设置 → 手机权限 → Root（面具授权）→ 授权 root\n→ 面具「超级用户请求」DSH / io.github.jackwener.dsh，选「允许」\n→ 卡片：已授权 root（绿点）\n```\n\n## 安装\n\n- **arm64-v8a**，minSdk 29，包名 `io.github.jackwener.dsh`，debug 证书签名（v1+v2+v3）\n- APK `107,207,087 B`，sha256 `65f3251789b6056d058a44b8fffa1c77c241493a5d7366f9a8004a530b99ce4a`\n- `adb install -r DSH-Android-v0.3.11-fj.5-arm64.apk`\n\n## 说明 / 限制\n\n1. 需要设备已 root 且装了面具（Magisk）；KernelSU/APatch 的 `su` 只要标准 `su -c` 也可用\n2. root 授权继承面具的记住策略（本版验证用「永久」）；撤销在面具里操作\n3. 仅 arm64-v8a；release 包 `debuggable=false`，`adb run-as` 不可用\n4. 招 benchmark/安全：`AGENTS.md` 原「不做 Root 模式」改为「不做默认 Root 模式」——root 为 opt-in 第三后端\n\n上游 [jackwener/DSH-Android](https://github.com/jackwener/DSH-Android) Apache-2.0 · fujiang-armor CC-BY-NC-SA-4.0 · dsh-purge MIT。非官方改版。"
+    "zh": "# DSH-Android `0.3.11-fj.6`\n\n会话里的 Shell 权限卡现在能直接选 **Root（面具授权）**，不再只给 Shizuku / ADB。\n\n## 改动\n\n### 会话内 Shell 卡支持 Root（面具）\n\nfj.5 把 root 做成了设置页的独立入口；但**对话里**需要 shell 的步骤，弹出的卡只认 Shizuku / ADB，看不到面具选项。本版补上：\n\n- 会话里那个 Shell 权限卡（`ShizukuCard`）新增按钮「**用 Root（面具）授权**」：点了直接触发面具（Magisk）的超级用户弹窗，允许后**自动继续**原来那个工具调用（`ShellGate` 监听 `DeviceShell.readyFlow`，而 readyFlow 已包含 Root）\n- 卡片顶部标题从「需要 Shizuku」改为「**需要 Shell 权限（Shizuku / ADB / Root）**」，三选一\n- 卡内加一行提示：设备已 root 可点「用 Root（面具）授权」，走面具 su 直接执行\n\n实现：`feature/conversation/Slots.kt` 的 `ShizukuCard` 引入 `RootShell`/`RootState`，追加 root 按钮与提示；`shz_strip` 文案改三选一，新增 `shz_root_grant` / `shz_root_hint`。\n\n## 行为与边界\n\n- root 仍是 opt-in：没授权时卡里就有入口，点一下即可；拒了/没 root 也不影响 Shizuku / ADB 的路\n- 授权后**当场续跑**那条工具调用（无需再点继续）\n- 设置 → 手机权限 的 Root 卡仍在，两处共用同一个 `RootShell` 状态\n\n## 真机验证（MT2110 / Android 13 / arm64-v8a / 已 root）\n\n```\nfj.5 已验：设置页授权 root → 面具弹窗 → 允许 → 已授权 root\n本次：会话内 shell 卡「用 Root（面具）授权」按钮（编译/安装通过；真机触发会话 shell 步骤时可见）\n```\n\n## 安装\n\n- **arm64-v8a**，minSdk 29，包名 `io.github.jackwener.dsh`，debug 证书签名（v1+v2+v3）\n- APK `107,213,079 B`，sha256 `2940e84a4a2b9fe8d345d2c0f7619a3828425a379126a64c95974b4802a33bed`\n- `adb install -r DSH-Android-v0.3.11-fj.6-arm64.apk`\n\n## 说明 / 限制\n\n1. 需设备已 root 且装了面具（Magisk）；标准 `su -c` 的 KernelSU/APatch 同样可用\n2. 卡上的 Root 按钮仅在 root 未授权时出现；已授权则不再显示（命令直接走 root）\n3. 仅 arm64-v8a；release 包 `debuggable=false`，`adb run-as` 不可用\n\n上游 [jackwener/DSH-Android](https://github.com/jackwener/DSH-Android) Apache-2.0 · fujiang-armor CC-BY-NC-SA-4.0 · dsh-purge MIT。非官方改版。"
   },
-  "publishedAt": "2026-12-23T07:31:06Z"
+  "publishedAt": "2026-12-23T08:18:18Z"
 }
